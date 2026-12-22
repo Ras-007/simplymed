@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlainMed — Lab Report &amp; Prescription Translator</title>
+  <style>
+    :root {
+      --bg-page: #f4f7f8;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-teal-soft: #f0fdfa;
+      --border: #dce4e8;
+      --border-strong: #cbd5e1;
+
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --teal: #0f766e;
+      --teal-hover: #0d625b;
+      --teal-light: #ccfbf1;
+
+      --green-bg: #ecfdf5;
+      --green-text: #065f46;
+      --green-border: #a7f3d0;
+
+      --amber-bg: #fffbeb;
+      --amber-text: #92400e;
+      --amber-border: #fde68a;
+
+      --red-bg: #fef2f2;
+      --red-text: #991b1b;
+      --red-border: #fecaca;
+
+      --slate-bg: #f1f5f9;
+      --slate-text: #334155;
+      --slate-border: #cbd5e1;
+
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-size: 17px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--teal);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .settings-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      min-height: 42px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .settings-trigger:hover {
+      background: #eef2f6;
+      border-color: #94a3b8;
+    }
+
+    .mode-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+    }
+
+    .mode-dot.api {
+      background: #0284c7;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+    }
+
+    .hero-note {
+      margin-bottom: 20px;
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--bg-teal-soft);
+      color: var(--teal);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Sample Buttons */
+    .samples-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .samples-label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .btn-sample {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      min-height: 42px;
+      border-radius: 999px;
+      border: 1px solid #99f6e4;
+      background: var(--bg-teal-soft);
+      color: var(--teal);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sample:hover {
+      background: #ccfbf1;
+      border-color: var(--teal);
+    }
+
+    /* Textarea */
+    label.input-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.98rem;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 170px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.55;
+      resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    textarea::placeholder {
+      color: #94a3b8;
+    }
+
+    /* Drag & Drop Upload */
+    .upload-zone {
+      margin-top: 16px;
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      padding: 18px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dragover {
+      border-color: var(--teal);
+      background: var(--bg-teal-soft);
+    }
+
+    .upload-zone input[type="file"] {
+      display: none;
+    }
+
+    .upload-text-main {
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+    }
+
+    .upload-text-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .file-preview {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #ffffff;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .file-preview.visible {
+      display: flex;
+    }
+
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .file-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      flex-shrink: 0;
+    }
+
+    .file-pdf-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .file-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-size {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .btn-remove-file {
+      padding: 7px 12px;
+      min-height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-remove-file:hover {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border-color: var(--red-border);
+    }
+
+    /* Action Buttons */
+    .actions-row {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 24px;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--teal);
+      color: #ffffff;
+      font-size: 1.03rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--teal-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+    }
+
+    /* Alert / Status Banner */
+    .notice-banner {
+      margin-top: 14px;
+      padding: 12px 15px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      font-size: 0.94rem;
+      display: none;
+    }
+
+    .notice-banner.visible {
+      display: block;
+    }
+
+    /* Output Section */
+    .output-section {
+      display: none;
+      margin-top: 28px;
+    }
+
+    .output-section.visible {
+      display: block;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .output-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .output-heading {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .source-pill {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--slate-bg);
+      color: var(--slate-text);
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    /* Quick Summary Card */
+    .summary-card {
+      border-left: 5px solid var(--teal);
+      background: linear-gradient(to right, #f6fbfa, #ffffff 35%);
+    }
+
+    .summary-text {
+      font-size: 1.08rem;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    /* Breakdown Table / List */
+    .breakdown-table-wrap {
+      overflow-x: auto;
+    }
+
+    table.breakdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.98rem;
+    }
+
+    .breakdown-table th {
+      text-align: left;
+      padding: 12px 12px;
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .breakdown-table td {
+      padding: 15px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .breakdown-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .item-name {
+      font-weight: 700;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .item-raw {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .item-value {
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .item-range {
+      display: block;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-normal {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green-border);
+    }
+
+    .badge-slightly-high,
+    .badge-slightly-low,
+    .badge-caution {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .badge-high,
+    .badge-low {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border-color: var(--red-border);
+    }
+
+    .badge-info {
+      background: var(--slate-bg);
+      color: var(--slate-text);
+      border-color: var(--slate-border);
+    }
+
+    /* Timing & Practical Notes */
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .schedule-slot {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      background: var(--bg-subtle);
+    }
+
+    .slot-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--teal);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slot-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+    }
+
+    .slot-list li {
+      margin-bottom: 6px;
+    }
+
+    .slot-empty {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .notes-list {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--text-secondary);
+    }
+
+    .notes-list li {
+      margin-bottom: 8px;
+    }
+
+    /* Questions for Your Doctor */
+    .questions-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .question-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .question-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Disclaimer */
+    .disclaimer {
+      margin-top: 28px;
+      padding: 18px 20px;
+      border-radius: var(--radius);
+      background: #eef4f6;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .disclaimer-icon {
+      color: var(--teal);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Modal (Settings) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: var(--radius);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+      padding: 24px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      border: none;
+      background: var(--bg-subtle);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--text-secondary);
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.93rem;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .field-group select,
+    .field-group input[type="text"],
+    .field-group input[type="password"],
+    .field-group input[type="url"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      font-size: 0.96rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #ffffff;
+    }
+
+    .field-help {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .api-fields {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      margin-top: 12px;
+    }
+
+    .api-fields.hidden {
+      display: none;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.4);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Mobile Responsive Table Stack */
+    @media (max-width: 680px) {
+      .card {
+        padding: 18px 16px;
+      }
+
+      .breakdown-table thead {
+        display: none;
+      }
+
+      .breakdown-table,
+      .breakdown-table tbody,
+      .breakdown-table tr,
+      .breakdown-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .breakdown-table tr {
+        padding: 14px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .breakdown-table tr:last-child {
+        border-bottom: none;
+      }
+
+      .breakdown-table td {
+        padding: 4px 0;
+        border-bottom: none;
+      }
+
+      .btn-primary,
+      .btn-secondary {
+        width: 100%;
+      }
+    }
+
+    /* Print Styles */
+    .print-only-header {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+        font-size: 12pt;
+      }
+
+      .topbar,
+      .hero-note,
+      #inputCard,
+      .no-print,
+      .modal-backdrop {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .output-section {
+        display: block !important;
+        margin-top: 0;
+      }
+
+      .print-only-header {
+        display: block;
+        border-bottom: 2px solid #0f766e;
+        padding-bottom: 10px;
+        margin-bottom: 18px;
+      }
+
+      .card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        break-inside: avoid;
+        margin-bottom: 14px;
+        padding: 14px 16px;
+      }
+
+      .disclaimer {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <path d="M12 18v-6"></path>
+            <path d="M9 15h6"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">PlainMed</div>
+          <div class="brand-sub">Lab Report &amp; Prescription Plain-English Translator</div>
+        </div>
+      </div>
+
+      <button type="button" class="settings-trigger" id="openSettingsBtn" aria-label="Open API and AI settings">
+        <span class="mode-dot" id="modeDot"></span>
+        <span id="modeLabel">Built-in Mode</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <p class="hero-note">
+      Medical reports and prescriptions can feel overwhelming. Paste your text or attach a photo/PDF below to get a calm, jargon-free explanation you can easily read or share.
+    </p>
+
+    <!-- Input Card -->
+    <section class="card" id="inputCard" aria-labelledby="inputTitle">
+      <div class="card-header">
+        <h1 class="card-title" id="inputTitle">
+          <span class="card-title-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+          </span>
+          Add Your Lab Report or Prescription
+        </h1>
+      </div>
+
+      <!-- Quick Sample Buttons -->
+      <div class="samples-row">
+        <span class="samples-label">Try a Sample:</span>
+        <button type="button" class="btn-sample" id="sampleLabBtn">
+          <span>🧪</span> Blood Test (CBC + HbA1c + TSH)
+        </button>
+        <button type="button" class="btn-sample" id="sampleRxBtn">
+          <span>💊</span> Prescription (BD, TDS, SOS, 1-0-1)
+        </button>
+      </div>
+
+      <label class="input-label" for="medicalInput">Paste report text or prescription notes</label>
+      <textarea
+        id="medicalInput"
+        placeholder="Example: Hemoglobin 11.2 g/dL, HbA1c 6.1%, TSH 5.4 mIU/L... OR Tab Metformin 500mg 1-0-1 PC, Tab Paracetamol 500mg SOS..."
+      ></textarea>
+
+      <!-- Drag and Drop Photo/PDF Upload -->
+      <div class="upload-zone" id="uploadZone" tabindex="0" role="button" aria-label="Upload a photo or PDF of your lab report or prescription">
+        <input type="file" id="fileInput" accept="image/*,.pdf" />
+        <div class="upload-text-main">📄 Drop a photo or PDF here, or click to browse</div>
+        <div class="upload-text-sub">Supports JPG, PNG, WEBP, and PDF files</div>
+      </div>
+
+      <div class="file-preview" id="filePreview">
+        <div class="file-info">
+          <div id="fileThumbContainer"></div>
+          <div style="min-width:0;">
+            <div class="file-name" id="fileName"></div>
+            <div class="file-size" id="fileSize"></div>
+          </div>
+        </div>
+        <button type="button" class="btn-remove-file" id="removeFileBtn">Remove</button>
+      </div>
+
+      <div class="notice-banner" id="inputNotice" role="alert"></div>
+
+      <div class="actions-row">
+        <button type="button" class="btn-primary" id="translateBtn">
+          <span>Translate to Plain English</span>
+        </button>
+        <button type="button" class="btn-secondary" id="clearBtn">Clear</button>
+      </div>
+    </section>
+
+    <!-- Plain-English Output View -->
+    <section class="output-section" id="outputSection" aria-live="polite">
+      <div class="print-only-header">
+        <h2 style="margin:0; color:#0f766e;">PlainMed — Plain-English Health Summary</h2>
+        <div id="printDate" style="font-size:10pt; color:#475569; margin-top:4px;"></div>
+      </div>
+
+      <div class="output-toolbar no-print">
+        <h2 class="output-heading">
+          Your Plain-English Breakdown
+          <span class="source-pill" id="resultModePill">Local Parser</span>
+        </h2>
+        <button type="button" class="btn-secondary" id="printBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print / Save Summary
+        </button>
+      </div>
+
+      <!-- Card 1: Quick Summary -->
+      <article class="card summary-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <span class="card-title-icon" aria-hidden="true">💬</span>
+            Quick Summary
+          </h3>
+        </div>
+        <p class="summary-text" id="summaryText"></p>
+      </article>
+
+      <!-- Card 2: Item-by-Item Breakdown -->
+      <article class="card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <span class="card-title-icon" aria-hidden="true">📋</span>
+            Item-by-Item Breakdown
+          </h3>
+        </div>
+        <div class="breakdown-table-wrap">
+          <table class="breakdown-table">
+            <thead>
+              <tr>
+                <th style="width: 28%;">Test or Medicine</th>
+                <th style="width: 18%;">Result / Dose</th>
+                <th style="width: 16%;">Status</th>
+                <th style="width: 38%;">What This Means in Everyday Words</th>
+              </tr>
+            </thead>
+            <tbody id="breakdownBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Card 3: Timing & Practical Notes -->
+      <article class="card" id="timingCard">
+        <div class="card-header">
+          <h3 class="card-title">
+            <span class="card-title-icon" aria-hidden="true">🕒</span>
+            <span id="timingCardTitle">Timing &amp; Practical Notes</span>
+          </h3>
+        </div>
+        <div id="scheduleGridContainer"></div>
+        <ul class="notes-list" id="practicalNotesList"></ul>
+      </article>
+
+      <!-- Card 4: Questions for Your Doctor -->
+      <article class="card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <span class="card-title-icon" aria-hidden="true">🩺</span>
+            Questions for Your Doctor
+          </h3>
+        </div>
+        <ol class="questions-list" id="questionsList"></ol>
+      </article>
+    </section>
+
+    <!-- Safety & Trust Disclaimer -->
+    <footer class="disclaimer" role="contentinfo">
+      <div class="disclaimer-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+      </div>
+      <div>
+        <strong>Important Reminder:</strong> This tool explains medical terms in plain language and is not a medical diagnosis. Always confirm changes with your doctor or pharmacist.
+      </div>
+    </footer>
+  </main>
+
+  <!-- API & Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsTitle">Translation Engine &amp; API Settings</h2>
+        <button type="button" class="modal-close" id="closeSettingsBtn" aria-label="Close settings">&times;</button>
+      </div>
+
+      <div class="field-group">
+        <label for="engineModeSelect">Mode</label>
+        <select id="engineModeSelect">
+          <option value="mock">Built-in Smart Parser (Works immediately, offline-friendly)</option>
+          <option value="gemini">Google Gemini API (Supports text + uploaded photos/PDFs)</option>
+          <option value="custom">Custom Endpoint (Hosted MedGemma / OpenAI-compatible API)</option>
+        </select>
+        <div class="field-help">
+          By default, PlainMed parses common lab values and prescription shorthand right in your browser. Plug in an API key below anytime for full AI &amp; image reading.
+        </div>
+      </div>
+
+      <div class="api-fields hidden" id="apiFields">
+        <div class="field-group" id="customUrlGroup">
+          <label for="apiEndpointInput">API Endpoint URL</label>
+          <input type="url" id="apiEndpointInput" placeholder="https://your-medgemma-endpoint/v1/chat/completions" />
+          <div class="field-help">For Gemini, this is filled automatically. For MedGemma/OpenAI-compatible servers, paste your chat completions URL.</div>
+        </div>
+
+        <div class="field-group">
+          <label for="apiModelInput">Model Name</label>
+          <input type="text" id="apiModelInput" placeholder="gemini-2.5-flash or google/medgemma-27b-text-it" />
+        </div>
+
+        <div class="field-group">
+          <label for="apiKeyInput">API Key</label>
+          <input type="password" id="apiKeyInput" placeholder="Paste your API key here" autocomplete="off" />
+          <div class="field-help">Stored only in your browser's localStorage and sent directly to your selected API endpoint.</div>
+        </div>
+      </div>
+
+      <div class="actions-row" style="justify-content: flex-end; margin-top: 20px;">
+        <button type="button" class="btn-secondary" id="resetSettingsBtn">Reset to Default</button>
+        <button type="button" class="btn-primary" id="saveSettingsBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ---------- Sample Data ----------
+      const SAMPLE_LAB_TEXT = [
+        "PATIENT LAB REPORT — COMPLETE BLOOD COUNT (CBC), HbA1c & THYROID",
+        "Hemoglobin (Hb): 11.1 g/dL (Ref: 12.0 - 15.5)",
+        "WBC Count (Total Leukocyte Count): 7,400 /uL (Ref: 4,000 - 11,000)",
+        "Platelet Count: 245,000 /uL (Ref: 150,000 - 450,000)",
+        "RBC Count: 4.3 million/uL (Ref: 3.8 - 5.2)",
+        "MCV: 78 fL (Ref: 80 - 100)",
+        "HbA1c (Glycated Hemoglobin): 6.1 % (Normal <5.7%, Prediabetes 5.7-6.4%)",
+        "Fasting Blood Glucose: 108 mg/dL (Ref: 70 - 99)",
+        "TSH (Thyroid Stimulating Hormone): 5.4 mIU/L (Ref: 0.4 - 4.2)"
+      ].join("\n");
+
+      const SAMPLE_RX_TEXT = [
+        "Rx — Outpatient Prescription",
+        "1. Tab Metformin 500mg — 1-0-1 PC (After breakfast & dinner) x 30 days",
+        "2. Tab Pantoprazole 40mg — OD AC (1 tab before breakfast) x 14 days",
+        "3. Tab Amoxicillin + Clavulanate 625mg — BD PC x 5 days",
+        "4. Tab Paracetamol 500mg — TDS SOS (for fever or body ache, max 3/day)",
+        "5. Cap Vitamin D3 60,000 IU — Once weekly after lunch x 8 weeks"
+      ].join("\n");
+
+      // ---------- State & DOM ----------
+      const STORAGE_KEY = "plainmed_settings_v1";
+      let uploadedFile = null; // { name, size, type, base64, isImage, isPdf }
+
+      const el = {
+        medicalInput: document.getElementById("medicalInput"),
+        sampleLabBtn: document.getElementById("sampleLabBtn"),
+        sampleRxBtn: document.getElementById("sampleRxBtn"),
+        uploadZone: document.getElementById("uploadZone"),
+        fileInput: document.getElementById("fileInput"),
+        filePreview: document.getElementById("filePreview"),
+        fileThumbContainer: document.getElementById("fileThumbContainer"),
+        fileName: document.getElementById("fileName"),
+        fileSize: document.getElementById("fileSize"),
+        removeFileBtn: document.getElementById("removeFileBtn"),
+        inputNotice: document.getElementById("inputNotice"),
+        translateBtn: document.getElementById("translateBtn"),
+        clearBtn: document.getElementById("clearBtn"),
+        outputSection: document.getElementById("outputSection"),
+        resultModePill: document.getElementById("resultModePill"),
+        printBtn: document.getElementById("printBtn"),
+        printDate: document.getElementById("printDate"),
+        summaryText: document.getElementById("summaryText"),
+        breakdownBody: document.getElementById("breakdownBody"),
+        timingCardTitle: document.getElementById("timingCardTitle"),
+        scheduleGridContainer: document.getElementById("scheduleGridContainer"),
+        practicalNotesList: document.getElementById("practicalNotesList"),
+        questionsList: document.getElementById("questionsList"),
+
+        // Settings Modal
+        openSettingsBtn: document.getElementById("openSettingsBtn"),
+        settingsModal: document.getElementById("settingsModal"),
+        closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+        engineModeSelect: document.getElementById("engineModeSelect"),
+        apiFields: document.getElementById("apiFields"),
+        customUrlGroup: document.getElementById("customUrlGroup"),
+        apiEndpointInput: document.getElementById("apiEndpointInput"),
+        apiModelInput: document.getElementById("apiModelInput"),
+        apiKeyInput: document.getElementById("apiKeyInput"),
+        saveSettingsBtn: document.getElementById("saveSettingsBtn"),
+        resetSettingsBtn: document.getElementById("resetSettingsBtn"),
+        modeDot: document.getElementById("modeDot"),
+        modeLabel: document.getElementById("modeLabel")
+      };
+
+      function defaultSettings() {
+        return {
+          mode: "mock", // mock | gemini | custom
+          endpoint: "",
+          model: "gemini-2.5-flash",
+          apiKey: ""
+        };
+      }
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultSettings();
+          return Object.assign(defaultSettings(), JSON.parse(raw));
+        } catch (e) {
+          return defaultSettings();
+        }
+      }
+
+      function saveSettings(settings) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+        } catch (e) {
+          // Ignore storage errors
+        }
+        updateModeBadge(settings);
+      }
+
+      function updateModeBadge(settings) {
+        if (settings.mode === "mock") {
+          el.modeDot.className = "mode-dot";
+          el.modeLabel.textContent = "Built-in Mode";
+        } else if (settings.mode === "gemini") {
+          el.modeDot.className = "mode-dot api";
+          el.modeLabel.textContent = settings.apiKey ? "Gemini Connected" : "Gemini (No Key)";
+        } else {
+          el.modeDot.className = "mode-dot api";
+          el.modeLabel.textContent = settings.endpoint ? "Custom AI Connected" : "Custom AI";
+        }
+      }
+
+      // ---------- Utility Helpers ----------
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showNotice(msg) {
+        el.inputNotice.textContent = msg;
+        el.inputNotice.classList.add("visible");
+      }
+
+      function clearNotice() {
+        el.inputNotice.textContent = "";
+        el.inputNotice.classList.remove("visible");
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+        return (bytes / 1048576).toFixed(1) + " MB";
+      }
+
+      // ---------- File Upload Handling ----------
+      function handleFile(file) {
+        clearNotice();
+        if (!file) return;
+
+        const isImage = file.type.startsWith("image/");
+        const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+
+        if (!isImage && !isPdf) {
+          showNotice("Please choose an image file (JPG, PNG, WEBP) or a PDF document.");
+          return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+          showNotice("This file is over 10 MB. Please upload a smaller image or PDF.");
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const dataUrl = ev.target.result;
+          const base64 = dataUrl.split(",")[1];
+          uploadedFile = {
+            name: file.name,
+            size: file.size,
+            type: isPdf ? "application/pdf" : (file.type || "image/png"),
+            base64: base64,
+            dataUrl: dataUrl,
+            isImage: isImage,
+            isPdf: isPdf
+          };
+
+          el.fileThumbContainer.innerHTML = "";
+          if (isImage) {
+            const img = document.createElement("img");
+            img.src = dataUrl;
+            img.alt = "Uploaded document preview";
+            img.className = "file-thumb";
+            el.fileThumbContainer.appendChild(img);
+          } else {
+            const pdfBadge = document.createElement("div");
+            pdfBadge.className = "file-pdf-badge";
+            pdfBadge.textContent = "PDF";
+            el.fileThumbContainer.appendChild(pdfBadge);
+          }
+
+          el.fileName.textContent = file.name;
+          el.fileSize.textContent = formatBytes(file.size);
+          el.filePreview.classList.add("visible");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function clearUploadedFile() {
+        uploadedFile = null;
+        el.fileInput.value = "";
+        el.filePreview.classList.remove("visible");
+        el.fileThumbContainer.innerHTML = "";
+      }
+
+      // ---------- Built-in Smart Parser (Works Immediately Offline) ----------
+      const LAB_DICTIONARY = [
+        {
+          id: "hemoglobin",
+          patterns: [/(?:hemoglobin|haemoglobin|\bhb\b)\s*(?:\([^)]*\))?\s*[:\-]?\s*(\d+(?:[.,]\d+)?)/i],
+          name: "Hemoglobin (Hb)",
+          unit: "g/dL",
+          low: 12.0,
+          slightlyLow: 11.0,
+          high: 17.0,
+          refText: "12.0 – 17.0 g/dL",
+          descNormal: "Measures the protein in your red blood cells that carries oxygen around your body. Your level is in a healthy range.",
+          descLow: "Measures the oxygen-carrying protein in your red blood cells. A lower level can mean mild anemia or low iron, which sometimes causes tiredness.",
+          descHigh: "Measures the oxygen-carrying protein in your red blood cells. A higher value can happen with dehydration or other conditions worth checking."
+        },
+        {
+          id: "wbc",
+          patterns: [/(?:wbc(?:\s*count)?|total\s*leukocyte\s*count|tlc)\s*(?:\([^)]*\))?\s*[:\-]?\s*(\d[\d,]*(?:\.\d+)?)/i],
+          name: "White Blood Cell (WBC) Count",
+          unit: "/µL",
+          low: 4000,
+          slightlyLow: 3500,
+          high: 11000,
+          slightlyHigh: 12500,
+          refText: "4,000 – 11,000 /µL",
+          descNormal: "White blood cells are your body's infection-fighting cells. Your count is healthy, showing no obvious sign of active infection or stress.",
+          descLow: "White blood cells help fight infections. A lower count can sometimes occur after a viral illness or due to certain medicines.",
+          descHigh: "White blood cells help fight germs. A higher count often means your body is actively responding to an infection or inflammation."
+        },
+        {
+          id: "platelets",
+          patterns: [/(?:platelet(?:\s*count)?|\bplt\b)\s*(?:\([^)]*\))?\s*[:\-]?\s*(\d[\d,]*(?:\.\d+)?)/i],
+          name: "Platelet Count",
+          unit: "/µL",
+          low: 150000,
+          slightlyLow: 120000,
+          high: 450000,
+          slightlyHigh: 500000,
+          refText: "150,000 – 450,000 /µL",
+          descNormal: "Platelets are tiny blood cells that help your blood clot if you get a cut. Your level is right where it should be.",
+          descLow: "Platelets help stop bleeding by forming clots. Lower numbers can sometimes follow viral infections and should be monitored.",
+          descHigh: "Platelets help blood clot. Slightly elevated levels are often a temporary reaction to inflammation or low iron."
+        },
+        {
+          id: "rbc",
+          patterns: [/(?:rbc(?:\s*count)?|red\s*blood\s*cell)\s*(?:\([^)]*\))?\s*[:\-]?\s*(\d+(?:\.\d+)?)/i],
+          name: "Red Blood Cell (RBC) Count",
+          unit: "million/µL",
+          low: 3.8,
+          slightlyLow: 3.5,
+          high: 5.8,
+          refText: "3.8 – 5.8 million/µL",
+          descNormal: "Red blood cells deliver oxygen from your lungs to the rest of your body. Your count is within the usual adult range.",
+          descLow: "Red blood cells carry oxygen. A slightly low count can go along with low hemoglobin or vitamin/iron levels.",
+          descHigh: "Red blood cells carry oxygen. Higher counts can sometimes happen if you were mildly dehydrated during the test."
+        },
+        {
+          id: "mcv",
+          patterns: [/\bmcv\b\s*(?:\([^)]*\))?\s*[:\-]?\s*(\d+(?:\.\d+)?)/i],
+          name: "MCV (Red Cell Size)",
+          unit: "fL",
+          low: 80,
+          slightlyLow: 75,
+          high: 100,
+          slightlyHigh: 105,
+          refText: "80 – 100 fL",
+          descNormal: "Shows the average size of your red blood cells. Your red blood cells are a normal size.",
+          descLow: "Shows the average size of your red blood cells. Smaller-than-usual cells (slightly low MCV) often point toward low iron stores.",
+          descHigh: "Shows the average size of your red blood cells. Larger-than-usual cells can sometimes be linked to low Vitamin B12 or folate."
+        },
+        {
+          id: "hba1c",
+          patterns: [/\bhba1c\b\s*(?:\([^)]*\))?\s*[:\-]?\s*(\d+(?:\.\d+)?)/i],
+          name: "HbA1c (3-Month Average Blood Sugar)",
+          unit: "%",
+          low: 4.0,
+          high: 5.69,
+          slightlyHigh: 6.49,
+          refText: "Below 5.7%",
+          descNormal: "Reflects your average blood sugar over the past 2–3 months. Your result is in the healthy range.",
+          descLow: "Reflects your average blood sugar over the past 2–3 months. A lower number is generally fine unless you experience low blood sugar symptoms.",
+          descSlightlyHigh: "Reflects your average blood sugar over the past 2–3 months. Between 5.7% and 6.4% is considered the prediabetes range—often manageable with small diet and activity shifts.",
+          descHigh: "Reflects your average blood sugar over the past 2–3 months. A value of 6.5% or higher is typically in the diabetes range and worth reviewing with your doctor."
+        },
+        {
+          id: "fbs",
+          patterns: [/(?:fasting\s*(?:blood)?\s*(?:glucose|sugar)|\bfbs\b)\s*(?:\([^)]*\))?\s*[:\-]?\s*(\d+(?:\.\d+)?)/i],
+          name: "Fasting Blood Sugar",
+          unit: "mg/dL",
+          low: 70,
+          slightlyLow: 60,
+          high: 99,
+          slightlyHigh: 125,
+          refText: "70 – 99 mg/dL",
+          descNormal: "Your blood sugar measured after not eating for at least 8 hours. Your level is in the normal range.",
+          descLow: "Your fasting blood sugar is a little low. Mention any shakiness or dizziness to your doctor.",
+          descSlightlyHigh: "Your fasting blood sugar is mildly above normal (100–125 mg/dL), which aligns with borderline/prediabetes blood sugar.",
+          descHigh: "Your fasting blood sugar is above the typical range. Your doctor can help interpret this alongside your HbA1c."
+        },
+        {
+          id: "tsh",
+          patterns: [/\btsh\b\s*(?:\([^)]*\))?\s*[:\-]?\s*(\d+(?:\.\d+)?)/i],
+          name: "TSH (Thyroid Stimulating Hormone)",
+          unit: "mIU/L",
+          low: 0.4,
+          slightlyLow: 0.2,
+          high: 4.2,
+          slightlyHigh: 6.5,
+          refText: "0.4 – 4.2 mIU/L",
+          descNormal: "TSH checks how hard your body is signaling your thyroid gland. Your thyroid appears balanced.",
+          descLow: "A low TSH can mean an overactive thyroid (releasing extra thyroid hormone), which can cause a fast heartbeat or feeling warm.",
+          descSlightlyHigh: "TSH rises when the thyroid gland is working a bit slowly. A mildly elevated level is common and often monitored before deciding on treatment.",
+          descHigh: "A higher TSH usually means an underactive thyroid (hypothyroidism), which can cause fatigue or feeling cold and is usually easy to treat."
+        },
+        {
+          id: "cholesterol",
+          patterns: [/(?:total\s*cholesterol|cholesterol,?\s*total)\s*(?:\([^)]*\))?\s*[:\-]?\s*(\d+(?:\.\d+)?)/i],
+          name: "Total Cholesterol",
+          unit: "mg/dL",
+          low: 0,
+          high: 199,
+          slightlyHigh: 239,
+          refText: "Below 200 mg/dL",
+          descNormal: "Measures overall fats/cholesterol in your blood. Your total cholesterol is in the desirable range.",
+          descSlightlyHigh: "Measures overall blood cholesterol. Your number is borderline high—heart-healthy fats and fiber can help.",
+          descHigh: "Measures overall blood cholesterol. Your doctor will look at your good (HDL) and bad (LDL) cholesterol together before advising next steps."
+        },
+        {
+          id: "ldl",
+          patterns: [/\bldl\b(?:\s*cholesterol)?\s*[:\-]?\s*(\d+(?:\.\d+)?)/i],
+          name: "LDL ('Less Helpful') Cholesterol",
+          unit: "mg/dL",
+          low: 0,
+          high: 100,
+          slightlyHigh: 159,
+          refText: "Below 100 mg/dL",
+          descNormal: "Often called 'bad' cholesterol because extra amounts can slowly build up in blood vessels. Yours is in an optimal range.",
+          descSlightlyHigh: "Slightly above optimal. Food choices, exercise, and overall heart risk determine whether any action is needed.",
+          descHigh: "Higher LDL cholesterol can add buildup in arteries over time. Your doctor can review your full heart risk profile."
+        },
+        {
+          id: "hdl",
+          patterns: [/\bhdl\b(?:\s*cholesterol)?\s*[:\-]?\s*(\d+(?:\.\d+)?)/i],
+          name: "HDL ('Protective') Cholesterol",
+          unit: "mg/dL",
+          low: 40,
+          slightlyLow: 35,
+          high: 120,
+          refText: "40 mg/dL or higher",
+          descNormal: "Often called 'good' cholesterol because it helps clear extra cholesterol from your blood. Your level is protective.",
+          descLow: "HDL is the helpful cholesterol that clears extra fats. Regular walking or healthy fats like nuts and olive oil can help raise it."
+        },
+        {
+          id: "creatinine",
+          patterns: [/(?:serum\s*)?creatinine\s*(?:\([^)]*\))?\s*[:\-]?\s*(\d+(?:\.\d+)?)/i],
+          name: "Serum Creatinine",
+          unit: "mg/dL",
+          low: 0.5,
+          high: 1.2,
+          slightlyHigh: 1.5,
+          refText: "0.6 – 1.2 mg/dL",
+          descNormal: "A normal waste product filtered out by your kidneys. Your result suggests healthy kidney filtering.",
+          descSlightlyHigh: "A waste marker cleared by your kidneys. Mildly higher readings can sometimes happen with dehydration or heavy muscle mass.",
+          descHigh: "Higher creatinine can mean your kidneys are working harder to filter waste. Worth reviewing calmly with your doctor."
+        },
+        {
+          id: "vitd",
+          patterns: [/(?:vitamin\s*d(?:\s*3|\s*25-oh)?|25-oh\s*vitamin\s*d)\s*(?:\([^)]*\))?\s*[:\-]?\s*(\d+(?:\.\d+)?)/i],
+          name: "Vitamin D",
+          unit: "ng/mL",
+          low: 30,
+          slightlyLow: 20,
+          high: 100,
+          refText: "30 – 100 ng/mL",
+          descNormal: "Helps keep your bones, muscles, and immune system strong. Your level is sufficient.",
+          descSlightlyLow: "Slightly below optimal. Very common indoors; gentle sunlight or a supplement recommended by your doctor can replenish it.",
+          descLow: "Low Vitamin D is very common and can contribute to tiredness or bone aches. Easily corrected with supplements."
+        },
+        {
+          id: "b12",
+          patterns: [/(?:vitamin\s*b12|vit\.?\s*b12)\s*(?:\([^)]*\))?\s*[:\-]?\s*(\d+(?:\.\d+)?)/i],
+          name: "Vitamin B12",
+          unit: "pg/mL",
+          low: 200,
+          slightlyLow: 180,
+          high: 900,
+          refText: "200 – 900 pg/mL",
+          descNormal: "Supports healthy nerves, energy, and red blood cells. Your level is in the normal range.",
+          descLow: "Supports nerve health and blood cells. Low B12 can cause fatigue or tingling and is straightforward to replenish."
+        }
+      ];
+
+      function classifyLabValue(def, num) {
+        if (num < def.low) {
+          if (def.slightlyLow !== undefined && num >= def.slightlyLow) {
+            return {
+              status: "Slightly Low",
+              badgeClass: "badge-slightly-low",
+              meaning: def.descLow || def.descNormal
+            };
+          }
+          return {
+            status: "Low",
+            badgeClass: "badge-low",
+            meaning: def.descLow || def.descNormal
+          };
+        }
+        if (num > def.high) {
+          if (def.slightlyHigh !== undefined && num <= def.slightlyHigh) {
+            return {
+              status: "Slightly High",
+              badgeClass: "badge-slightly-high",
+              meaning: def.descSlightlyHigh || def.descHigh || def.descNormal
+            };
+          }
+          return {
+            status: "High",
+            badgeClass: "badge-high",
+            meaning: def.descHigh || def.descSlightlyHigh || def.descNormal
+          };
+        }
+        return {
+          status: "Normal",
+          badgeClass: "badge-normal",
+          meaning: def.descNormal
+        };
+      }
+
+      const MEDICINE_HINTS = {
+        metformin: "Helps keep blood sugar steady, commonly used for Type 2 diabetes or prediabetes.",
+        pantoprazole: "Reduces stomach acid to protect the stomach lining and ease acidity or heartburn.",
+        omeprazole: "Reduces stomach acid to soothe heartburn, reflux, or stomach irritation.",
+        amoxicillin: "An antibiotic that treats bacterial infections. Important to finish the full prescribed course.",
+        clavulanate: "Paired with amoxicillin to help fight a wider range of bacterial infections.",
+        azithromycin: "An antibiotic used to clear bacterial infections. Finish the full course unless told otherwise.",
+        paracetamol: "Gentle pain reliever and fever reducer (acetaminophen).",
+        acetaminophen: "Pain reliever and fever reducer.",
+        ibuprofen: "Anti-inflammatory medicine for pain, swelling, or fever (best taken after food).",
+        atorvastatin: "Helps lower cholesterol and protect heart and blood vessels.",
+        rosuvastatin: "Helps lower 'bad' (LDL) cholesterol and support heart health.",
+        amlodipine: "Relaxes blood vessels to help keep blood pressure in a healthy range.",
+        telmisartan: "Helps lower blood pressure and ease strain on the heart and kidneys.",
+        levothyroxine: "Replaces thyroid hormone when the thyroid is underactive (usually taken on an empty stomach).",
+        "vitamin d": "Vitamin D supplement to support bone strength, muscle function, and immunity.",
+        cetirizine: "Antihistamine used to calm allergy symptoms like sneezing, itching, or runny nose.",
+        montelukast: "Helps ease allergy or asthma-related airway inflammation."
+      };
+
+      function parsePrescriptionLine(line) {
+        const clean = line.replace(/^\s*(?:\d+[\.\)]\s*|[-•*]\s*|Rx\s*[:\-]?\s*)/i, "").trim();
+        if (!clean || clean.length < 4) return null;
+        if (/^(?:rx\b|outpatient|patient|date|doctor|dr\.|diagnosis)/i.test(clean) && !/\b(?:tab|cap|syp|inj|od|bd|tds|sos|1-0-1|mg|mcg)\b/i.test(clean)) {
+          return null;
+        }
+
+        // Extract duration if present
+        const durMatch = clean.match(/\b(?:x|for)\s*(\d+\s*(?:days?|weeks?|months?))\b/i);
+        const duration = durMatch ? durMatch[1] : "";
+
+        // Detect frequency & pattern
+        const slots = { morning: false, afternoon: false, night: false, asNeeded: false, weekly: false };
+        const freqParts = [];
+
+        const patternMatch = clean.match(/\b([012])[\-\/]([012])[\-\/]([012])\b/);
+        if (patternMatch) {
+          if (patternMatch[1] !== "0") slots.morning = true;
+          if (patternMatch[2] !== "0") slots.afternoon = true;
+          if (patternMatch[3] !== "0") slots.night = true;
+          const times = [];
+          if (slots.morning) times.push(`${patternMatch[1]} in the morning`);
+          if (slots.afternoon) times.push(`${patternMatch[2]} in the afternoon`);
+          if (slots.night) times.push(`${patternMatch[3]} at night`);
+          freqParts.push(times.join(", "));
+        } else if (/\b(?:bd|bid)\b/i.test(clean)) {
+          slots.morning = true;
+          slots.night = true;
+          freqParts.push("Twice a day (morning and night)");
+        } else if (/\b(?:tds|tid)\b/i.test(clean)) {
+          slots.morning = true;
+          slots.afternoon = true;
+          slots.night = true;
+          freqParts.push("Three times a day (morning, afternoon, and night)");
+        } else if (/\b(?:qid)\b/i.test(clean)) {
+          slots.morning = true;
+          slots.afternoon = true;
+          slots.night = true;
+          freqParts.push("Four times a day (evenly spaced)");
+        } else if (/\b(?:hs|at\s*night|bedtime)\b/i.test(clean)) {
+          slots.night = true;
+          freqParts.push("Once daily at bedtime");
+        } else if (/\b(?:od|once\s*daily|once\s*a\s*day)\b/i.test(clean)) {
+          slots.morning = true;
+          freqParts.push("Once a day");
+        } else if (/\b(?:once\s*weekly|weekly)\b/i.test(clean)) {
+          slots.weekly = true;
+          freqParts.push("Once a week");
+        }
+
+        // Food timing
+        let foodNote = "";
+        if (/\b(?:ac|before\s*(?:food|meal|meals|breakfast|lunch|dinner)|empty\s*stomach)\b/i.test(clean)) {
+          foodNote = "Before food (empty stomach)";
+        } else if (/\b(?:pc|after\s*(?:food|meal|meals|breakfast|lunch|dinner))\b/i.test(clean)) {
+          foodNote = "After food";
+        }
+
+        // SOS / PRN
+        if (/\b(?:sos|prn|as\s*needed|when\s*needed)\b/i.test(clean)) {
+          slots.asNeeded = true;
+          if (!freqParts.length) {
+            freqParts.push("Only when needed");
+          } else {
+            freqParts.push("only if symptoms occur");
+          }
+        }
+
+        // Medicine name & dose extraction
+        const doseMatch = clean.match(/\b(\d+(?:,\d+)?(?:\.\d+)?\s*(?:mg|mcg|g|ml|iu))\b/i);
+        const dose = doseMatch ? doseMatch[1] : (patternMatch ? patternMatch[0] : "As directed");
+
+        let medName = clean.split(/—|--|-|\(/)[0].trim();
+        medName = medName
+          .replace(/\b(?:tab\.?|tablet|cap\.?|capsule|syp\.?|syrup)\b/gi, "")
+          .replace(/\b(?:od|bd|bid|tds|tid|qid|sos|prn|ac|pc|hs)\b/gi, "")
+          .replace(/\b[012][\-\/][012][\-\/][012]\b/g, "")
+          .replace(/\b(?:x|for)\s*\d+\s*(?:days?|weeks?|months?)\b/gi, "")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        if (!medName) medName = clean.slice(0, 40);
+
+        // Friendly medicine purpose lookup
+        let purpose = "Prescribed medication — follow the timing and duration written on your prescription.";
+        const lowerClean = clean.toLowerCase();
+        for (const [key, info] of Object.entries(MEDICINE_HINTS)) {
+          if (lowerClean.includes(key)) {
+            purpose = info;
+            break;
+          }
+        }
+
+        const instructions = [
+          freqParts.join(" — ") || "Take as directed",
+          foodNote,
+          duration ? `for ${duration}` : ""
+        ].filter(Boolean).join(" • ");
+
+        return {
+          name: medName,
+          raw: clean,
+          dose: dose,
+          status: slots.asNeeded ? "As Needed" : "Scheduled",
+          badgeClass: slots.asNeeded ? "badge-caution" : "badge-info",
+          meaning: `${purpose} (${instructions}.)`,
+          slots,
+          foodNote,
+          duration
+        };
+      }
+
+      function localMockParser(text) {
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+        // Determine if input looks more like a lab report, prescription, or mixed
+        const labMatches = [];
+        const matchedIds = new Set();
+
+        for (const def of LAB_DICTIONARY) {
+          for (const pat of def.patterns) {
+            const m = text.match(pat);
+            if (m && m[1] && !matchedIds.has(def.id)) {
+              matchedIds.add(def.id);
+              const numeric = parseFloat(m[1].replace(/,/g, ""));
+              if (!isNaN(numeric)) {
+                const evalRes = classifyLabValue(def, numeric);
+                labMatches.push({
+                  name: def.name,
+                  raw: `Measured: ${m[1]} ${def.unit}`,
+                  value: `${m[1]} ${def.unit}`,
+                  range: `Typical: ${def.refText}`,
+                  status: evalRes.status,
+                  badgeClass: evalRes.badgeClass,
+                  meaning: evalRes.meaning
+                });
+              }
+            }
+          }
+        }
+
+        // Check prescription patterns
+        const rxScore = (text.match(/\b(?:tab|cap|syp|od|bd|bid|tds|tid|qid|sos|prn|ac|pc|hs|1-0-1|1-1-1|0-0-1|rx)\b/gi) || []).length;
+        const isPrescription = rxScore >= 2 && labMatches.length === 0;
+
+        if (isPrescription || (rxScore >= 2 && lines.length > labMatches.length)) {
+          const rxItems = lines.map(parsePrescriptionLine).filter(Boolean);
+
+          const schedule = { morning: [], afternoon: [], night: [], asNeeded: [] };
+          const notes = [];
+
+          rxItems.forEach(item => {
+            const food = item.foodNote ? ` (${item.foodNote})` : "";
+            const label = `${item.name}${food}`;
+            if (item.slots.asNeeded) {
+              schedule.asNeeded.push(`${item.name} — only when symptoms occur${item.foodNote ? " (" + item.foodNote + ")" : ""}`);
+            } else {
+              if (item.slots.morning) schedule.morning.push(label);
+              if (item.slots.afternoon) schedule.afternoon.push(label);
+              if (item.slots.night) schedule.night.push(label);
+              if (item.slots.weekly) notes.push(`${item.name}: Take once a week on the same chosen day${item.foodNote ? " (" + item.foodNote.toLowerCase() + ")" : ""}.`);
+            }
+          });
+
+          if (/amoxicillin|azithromycin|antibiotic/i.test(text)) {
+            notes.push("If an antibiotic was prescribed, finish the full course of days even if you start feeling better sooner, unless your doctor advises stopping.");
+          }
+          if (/\b(?:ac|before\s*food|empty\s*stomach)\b/i.test(text)) {
+            notes.push("Medicines marked 'AC' or 'Before food' are usually taken 20–30 minutes before eating so they absorb properly.");
+          }
+          if (/\b(?:pc|after\s*food)\b/i.test(text)) {
+            notes.push("Medicines marked 'PC' or 'After food' are taken right after a meal or snack to protect your stomach.");
+          }
+          if (/\bsos\b/i.test(text)) {
+            notes.push("'SOS' means 'only when needed'—you do not need to take it every day if you feel fine.");
+          }
+          if (notes.length === 0) {
+            notes.push("Keep a simple checklist or phone reminder for the first few days so doses aren't missed.");
+          }
+
+          return {
+            type: "prescription",
+            summary: `This prescription lists ${rxItems.length} medicine${rxItems.length === 1 ? "" : "s"} with shorthand instructions (such as BD for twice daily, PC for after food, or SOS for as needed). Below is each medicine explained in plain English along with a simple daily timing guide.`,
+            items: rxItems.map(i => ({
+              name: i.name,
+              raw: i.raw,
+              value: i.dose,
+              range: i.duration ? `Duration: ${i.duration}` : "",
+              status: i.status,
+              badgeClass: i.badgeClass,
+              meaning: i.meaning
+            })),
+            schedule,
+            notes,
+            questions: [
+              "Are there any foods, drinks, or over-the-counter medicines I should avoid while taking these?",
+              "If I accidentally miss a dose, should I take it when I remember or skip to the next scheduled time?",
+              "Which medicines here are for short-term relief versus ongoing daily health?"
+            ]
+          };
+        }
+
+        // Lab report response
+        if (labMatches.length > 0) {
+          const flagged = labMatches.filter(i => i.status !== "Normal");
+          let summary = "";
+          if (flagged.length === 0) {
+            summary = `This lab report checks ${labMatches.length} common health markers, and all recognized values fall within typical adult ranges. Overall, nothing in these results looks out of balance.`;
+          } else {
+            const flaggedNames = flagged.map(f => f.name.split(" (")[0]).join(", ");
+            summary = `This lab report reviews ${labMatches.length} common health markers. Most values look steady, while ${flagged.length === 1 ? "one item" : flagged.length + " items"} (${flaggedNames}) ${flagged.length === 1 ? "is" : "are"} slightly outside the typical range—usually a gentle prompt for a follow-up chat rather than an emergency.`;
+          }
+
+          const notes = [
+            "Reference ranges vary slightly from lab to lab based on age, sex, and lab equipment—your doctor always interprets numbers alongside how you feel.",
+            "Stay well hydrated and bring any current vitamins or supplements to your appointment, as some can influence lab readings."
+          ];
+
+          if (matchedIds.has("hba1c") || matchedIds.has("fbs")) {
+            notes.push("Blood sugar markers like HbA1c and fasting glucose are best reviewed together over time rather than based on a single meal.");
+          }
+          if (matchedIds.has("tsh")) {
+            notes.push("Thyroid levels (TSH) can fluctuate mildly with illness, stress, or timing of blood draw; doctors sometimes recheck before starting medication.");
+          }
+
+          const questions = [];
+          if (flagged.some(f => /hemoglobin|mcv/i.test(f.name))) {
+            questions.push("Given my slightly lower hemoglobin/MCV, should we check iron or ferritin levels or adjust my diet?");
+          } else {
+            questions.push("Are all of these values healthy for my specific age and medical history?");
+          }
+          if (flagged.some(f => /hba1c|sugar/i.test(f.name))) {
+            questions.push("For my blood sugar reading, what small daily food or walking habits would make the biggest difference?");
+          } else {
+            questions.push("Do any of these results need a repeat test later, or are we good for routine checkups?");
+          }
+          if (flagged.some(f => /tsh/i.test(f.name))) {
+            questions.push("Should we recheck my TSH (along with Free T4) in a few weeks to see if this is temporary or needs treatment?");
+          } else {
+            questions.push("Could any of my current medications or supplements be affecting these numbers?");
+          }
+
+          return {
+            type: "lab",
+            summary,
+            items: labMatches,
+            schedule: null,
+            notes,
+            questions
+          };
+        }
+
+        // Generic fallback if pasted text doesn't match specific dictionary patterns
+        const fallbackItems = lines.slice(0, 8).map(line => ({
+          name: line.split(/[:\-]/)[0].trim().slice(0, 48) || "Report Line",
+          raw: line,
+          value: (line.match(/(\d+(?:\.\d+)?\s*[a-zA-Z/%µ]+)\b/) || ["See text"])[0],
+          range: "",
+          status: "Info",
+          badgeClass: "badge-info",
+          meaning: "Included from your pasted text. For a detailed AI explanation of uncommon test names or handwritten notes, you can connect a Gemini or MedGemma API key in Settings."
+        }));
+
+        return {
+          type: "general",
+          summary: "We extracted the key lines from the text you shared. Because some terms or formats weren't standard lab/prescription abbreviations in our offline dictionary, we've organized them cleanly below so you can review them or connect an AI endpoint in Settings for deeper interpretation.",
+          items: fallbackItems.length ? fallbackItems : [{
+            name: "Entered Note",
+            raw: text.slice(0, 80),
+            value: "—",
+            range: "",
+            status: "Info",
+            badgeClass: "badge-info",
+            meaning: "Try pasting full test names with numbers (like 'HbA1c 6.1%') or prescription lines (like 'Tab Metformin 500mg BD PC'), or test one of the sample buttons above."
+          }],
+          schedule: null,
+          notes: [
+            "Tip: Including units (mg/dL, %, mIU/L) or prescription shorthand (OD, BD, TDS, 1-0-1, AC/PC) helps the offline translator give more specific explanations.",
+            "You can also plug in your own Gemini or MedGemma API key under 'Built-in Mode' in the top right for full AI-powered translation."
+          ],
+          questions: [
+            "Could you walk me through which numbers or instructions on this document matter most right now?",
+            "Are there any follow-up tests or changes to my daily routine recommended based on this?",
+            "Is there anything urgent here, or is routine follow-up fine?"
+          ]
+        };
+      }
+
+      // ---------- Live AI Integration (Gemini or Custom Endpoint) ----------
+      const AI_SYSTEM_PROMPT = [
+        "You are PlainMed, a calm, reassuring medical plain-English translator for everyday patients.",
+        "Never diagnose or alarm the user. Translate every lab test, value, or prescription abbreviation (OD, BD, TDS, SOS, 1-0-1, AC, PC, etc.) into warm, simple everyday words.",
+        "Return ONLY valid JSON matching this exact schema (no markdown fences):",
+        "{",
+        '  "type": "lab" | "prescription" | "general",',
+        '  "summary": "2-3 calm sentences explaining what this document is generally for in plain English",',
+        '  "items": [',
+        "    {",
+        '      "name": "Plain test or medicine name",',
+        '      "raw": "Original text or ref",',
+        '      "value": "Measured result or dose",',
+        '      "range": "Optional reference range or duration",',
+        '      "status": "Normal" | "Slightly High" | "High" | "Slightly Low" | "Low" | "Scheduled" | "As Needed" | "Info",',
+        '      "badgeClass": "badge-normal" | "badge-slightly-high" | "badge-high" | "badge-slightly-low" | "badge-low" | "badge-caution" | "badge-info",',
+        '      "meaning": "1-2 simple sentences in everyday language"',
+        "    }",
+        "  ],",
+        '  "schedule": null OR { "morning": ["..."], "afternoon": ["..."], "night": ["..."], "asNeeded": ["..."] },',
+        '  "notes": ["practical note 1", "practical note 2"],',
+        '  "questions": ["question 1", "question 2", "question 3"]',
+        "}"
+      ].join("\n");
+
+      function extractJsonObject(rawText) {
+        const trimmed = rawText.trim().replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```$/i, "").trim();
+        const firstBrace = trimmed.indexOf("{");
+        const lastBrace = trimmed.lastIndexOf("}");
+        if (firstBrace !== -1 && lastBrace !== -1) {
+          return JSON.parse(trimmed.slice(firstBrace, lastBrace + 1));
+        }
+        return JSON.parse(trimmed);
+      }
+
+      async function callLiveApi(text, fileObj, settings) {
+        if (!settings.apiKey && settings.mode === "gemini") {
+          throw new Error("Please enter your Gemini API key in Settings first.");
+        }
+        if (settings.mode === "custom" && !settings.endpoint) {
+          throw new Error("Please enter your custom API endpoint URL in Settings first.");
+        }
+
+        const userPrompt = text
+          ? `Please translate this medical report/prescription into plain English JSON:\n\n${text}`
+          : "Please read the attached medical report or prescription image/PDF and translate it into plain English JSON.";
+
+        if (settings.mode === "gemini") {
+          const model = settings.model || "gemini-2.5-flash";
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(settings.apiKey)}`;
+
+          const parts = [{ text: AI_SYSTEM_PROMPT + "\n\n" + userPrompt }];
+          if (fileObj) {
+            parts.push({
+              inline_data: {
+                mime_type: fileObj.type,
+                data: fileObj.base64
+              }
+            });
+          }
+
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: { temperature: 0.2 }
+            })
+          });
+
+          if (!res.ok) {
+            const errBody = await res.text();
+            throw new Error(`Gemini API error (${res.status}): ${errBody.slice(0, 180)}`);
+          }
+
+          const data = await res.json();
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!reply) throw new Error("No response received from Gemini.");
+          return extractJsonObject(reply);
+        }
+
+        // Custom OpenAI-compatible / MedGemma endpoint
+        const headers = { "Content-Type": "application/json" };
+        if (settings.apiKey) {
+          headers["Authorization"] = `Bearer ${settings.apiKey}`;
+        }
+
+        const contentParts = [{ type: "text", text: userPrompt }];
+        if (fileObj && fileObj.isImage) {
+          contentParts.push({
+            type: "image_url",
+            image_url: { url: fileObj.dataUrl }
+          });
+        }
+
+        const res = await fetch(settings.endpoint, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            model: settings.model || "medgemma",
+            temperature: 0.2,
+            messages: [
+              { role: "system", content: AI_SYSTEM_PROMPT },
+              { role: "user", content: (fileObj && fileObj.isImage) ? contentParts : userPrompt }
+            ]
+          })
+        });
+
+        if (!res.ok) {
+          const errBody = await res.text();
+          throw new Error(`Endpoint error (${res.status}): ${errBody.slice(0, 180)}`);
+        }
+
+        const data = await res.json();
+        const reply = data?.choices?.[0]?.message?.content || data?.output || data?.response;
+        if (!reply) throw new Error("Unexpected response format from custom endpoint.");
+        return typeof reply === "object" ? reply : extractJsonObject(reply);
+      }
+
+      // ---------- Render Output Cards ----------
+      function renderResult(result, sourceLabel) {
+        el.resultModePill.textContent = sourceLabel;
+        el.summaryText.textContent = result.summary || "";
+
+        // Item-by-Item Breakdown
+        el.breakdownBody.innerHTML = "";
+        (result.items || []).forEach(item => {
+          const tr = document.createElement("tr");
+          const validBadges = new Set([
+            "badge-normal", "badge-slightly-high", "badge-high",
+            "badge-slightly-low", "badge-low", "badge-caution", "badge-info"
+          ]);
+          const badgeCls = validBadges.has(item.badgeClass) ? item.badgeClass : "badge-info";
+
+          tr.innerHTML = `
+            <td>
+              <span class="item-name">${escapeHtml(item.name)}</span>
+              ${item.raw ? `<span class="item-raw">${escapeHtml(item.raw)}</span>` : ""}
+            </td>
+            <td>
+              <span class="item-value">${escapeHtml(item.value || "—")}</span>
+              ${item.range ? `<span class="item-range">${escapeHtml(item.range)}</span>` : ""}
+            </td>
+            <td>
+              <span class="badge ${badgeCls}">${escapeHtml(item.status || "Info")}</span>
+            </td>
+            <td>${escapeHtml(item.meaning || "")}</td>
+          `;
+          el.breakdownBody.appendChild(tr);
+        });
+
+        // Timing & Practical Notes
+        el.scheduleGridContainer.innerHTML = "";
+        if (result.schedule) {
+          el.timingCardTitle.textContent = "Timing & Practical Notes";
+          const slots = [
+            { key: "morning", label: "🌅 Morning" },
+            { key: "afternoon", label: "☀️ Afternoon" },
+            { key: "night", label: "🌙 Evening / Night" },
+            { key: "asNeeded", label: "🩹 Only When Needed (SOS)" }
+          ];
+          const grid = document.createElement("div");
+          grid.className = "schedule-grid";
+
+          slots.forEach(s => {
+            const list = result.schedule[s.key] || [];
+            const box = document.createElement("div");
+            box.className = "schedule-slot";
+            box.innerHTML = `<div class="slot-title">${s.label}</div>`;
+            if (list.length) {
+              const ul = document.createElement("ul");
+              ul.className = "slot-list";
+              list.forEach(entry => {
+                const li = document.createElement("li");
+                li.textContent = entry;
+                ul.appendChild(li);
+              });
+              box.appendChild(ul);
+            } else {
+              const p = document.createElement("p");
+              p.className = "slot-empty";
+              p.textContent = "Nothing scheduled";
+              box.appendChild(p);
+            }
+            grid.appendChild(box);
+          });
+          el.scheduleGridContainer.appendChild(grid);
+        } else {
+          el.timingCardTitle.textContent = "Practical Notes & Context";
+        }
+
+        el.practicalNotesList.innerHTML = "";
+        (result.notes || []).forEach(note => {
+          const li = document.createElement("li");
+          li.textContent = note;
+          el.practicalNotesList.appendChild(li);
+        });
+
+        // Questions for Your Doctor
+        el.questionsList.innerHTML = "";
+        (result.questions || []).slice(0, 3).forEach((q, idx) => {
+          const li = document.createElement("li");
+          li.className = "question-item";
+          li.innerHTML = `
+            <span class="question-num">${idx + 1}</span>
+            <span>${escapeHtml(q)}</span>
+          `;
+          el.questionsList.appendChild(li);
+        });
+
+        const now = new Date();
+        el.printDate.textContent = "Generated on " + now.toLocaleDateString(undefined, {
+          year: "numeric", month: "long", day: "numeric"
+        });
+
+        el.outputSection.classList.add("visible");
+        el.outputSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      // ---------- Translate Action ----------
+      async function handleTranslate() {
+        clearNotice();
+        const text = el.medicalInput.value.trim();
+        const settings = loadSettings();
+
+        if (!text && !uploadedFile) {
+          showNotice("Please paste some report or prescription text, attach a photo/PDF, or click one of the 'Try a Sample' buttons above.");
+          return;
+        }
+
+        // If user only attached a file while in Built-in Mode
+        if (uploadedFile && !text && settings.mode === "mock") {
+          showNotice("Built-in Mode works offline on pasted text. To read text directly from an uploaded photo or PDF, please connect a Gemini or Vision API key in Settings (top right), or paste the text into the box above.");
+          return;
+        }
+
+        const originalBtnHtml = el.translateBtn.innerHTML;
+        el.translateBtn.disabled = true;
+        el.translateBtn.innerHTML = `<span class="spinner"></span><span>Translating...</span>`;
+
+        try {
+          if (settings.mode === "mock") {
+            await new Promise(r => setTimeout(r, 260));
+            const parsed = localMockParser(text);
+            renderResult(parsed, "Built-in Parser");
+            if (uploadedFile) {
+              showNotice(`Note: Your pasted text was translated offline. Attached file "${uploadedFile.name}" was not scanned because Built-in Mode doesn't run image OCR without an API key.`);
+            }
+          } else {
+            const aiResult = await callLiveApi(text, uploadedFile, settings);
+            const label = settings.mode === "gemini" ? "Gemini AI" : "Custom AI";
+            renderResult(aiResult, label);
+          }
+        } catch (err) {
+          showNotice(err.message || "Something went wrong while translating. Falling back or check your API settings.");
+        } finally {
+          el.translateBtn.disabled = false;
+          el.translateBtn.innerHTML = originalBtnHtml;
+        }
+      }
+
+      // ---------- Event Listeners ----------
+      el.sampleLabBtn.addEventListener("click", () => {
+        clearNotice();
+        el.medicalInput.value = SAMPLE_LAB_TEXT;
+        handleTranslate();
+      });
+
+      el.sampleRxBtn.addEventListener("click", () => {
+        clearNotice();
+        el.medicalInput.value = SAMPLE_RX_TEXT;
+        handleTranslate();
+      });
+
+      el.translateBtn.addEventListener("click", handleTranslate);
+
+      el.clearBtn.addEventListener("click", () => {
+        el.medicalInput.value = "";
+        clearUploadedFile();
+        clearNotice();
+        el.outputSection.classList.remove("visible");
+      });
+
+      el.printBtn.addEventListener("click", () => {
+        window.print();
+      });
+
+      // Drag and drop events
+      el.uploadZone.addEventListener("click", () => el.fileInput.click());
+      el.uploadZone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          el.fileInput.click();
+        }
+      });
+
+      el.fileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleFile(e.target.files[0]);
+        }
+      });
+
+      el.uploadZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        el.uploadZone.classList.add("dragover");
+      });
+
+      el.uploadZone.addEventListener("dragleave", () => {
+        el.uploadZone.classList.remove("dragover");
+      });
+
+      el.uploadZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        el.uploadZone.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      el.removeFileBtn.addEventListener("click", clearUploadedFile);
+
+      // Settings Modal Logic
+      function syncModalVisibility() {
+        const mode = el.engineModeSelect.value;
+        if (mode === "mock") {
+          el.apiFields.classList.add("hidden");
+        } else {
+          el.apiFields.classList.remove("hidden");
+          el.customUrlGroup.style.display = mode === "gemini" ? "none" : "block";
+          if (mode === "gemini" && !el.apiModelInput.value) {
+            el.apiModelInput.value = "gemini-2.5-flash";
+          }
+        }
+      }
+
+      function openSettings() {
+        const s = loadSettings();
+        el.engineModeSelect.value = s.mode;
+        el.apiEndpointInput.value = s.endpoint || "";
+        el.apiModelInput.value = s.model || "gemini-2.5-flash";
+        el.apiKeyInput.value = s.apiKey || "";
+        syncModalVisibility();
+        el.settingsModal.classList.add("open");
+      }
+
+      function closeSettings() {
+        el.settingsModal.classList.remove("open");
+      }
+
+      el.openSettingsBtn.addEventListener("click", openSettings);
+      el.closeSettingsBtn.addEventListener("click", closeSettings);
+      el.settingsModal.addEventListener("click", (e) => {
+        if (e.target === el.settingsModal) closeSettings();
+      });
+      el.engineModeSelect.addEventListener("change", syncModalVisibility);
+
+      el.saveSettingsBtn.addEventListener("click", () => {
+        const updated = {
+          mode: el.engineModeSelect.value,
+          endpoint: el.apiEndpointInput.value.trim(),
+          model: el.apiModelInput.value.trim(),
+          apiKey: el.apiKeyInput.value.trim()
+        };
+        saveSettings(updated);
+        closeSettings();
+      });
+
+      el.resetSettingsBtn.addEventListener("click", () => {
+        const def = defaultSettings();
+        saveSettings(def);
+        el.engineModeSelect.value = def.mode;
+        el.apiEndpointInput.value = "";
+        el.apiModelInput.value = def.model;
+        el.apiKeyInput.value = "";
+        syncModalVisibility();
+      });
+
+      // Initialize badge
+      updateModeBadge(loadSettings());
+    })();
+  </script>
+</body>
+</html>
